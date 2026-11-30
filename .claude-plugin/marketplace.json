@@ -5,7 +5,7 @@
     "email": "dev@being-i.sh"
   },
   "description": "being-ish のエージェントスキル集",
-  "version": "1.5.7",
+  "version": "1.6.0",
   "plugins": [
     {
       "name": "plan-tasks",
@@ -36,6 +36,11 @@
       "name": "skill-adherence",
       "source": "./plugins/skill-adherence",
       "description": "Skill に準拠した成果物となっているかをチェックするプラグイン"
+    },
+    {
+      "name": "suggestion-box",
+      "source": "./plugins/suggestion-box",
+      "description": "エージェントが気づいた仕組みの問題や改善案を蓄積し、繰り返し出た問題の改善提案をするためのプラグイン"
     }
   ]
 }
