@@ -1,0 +1,18 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "suggestion-box",
+  "displayName": "Agent Suggestion Box",
+  "description": "エージェントが作業中に気づいた仕組みの問題をファイルに蓄積し、繰り返し出た問題の改善提案をするためのプラグイン",
+  "version": "0.1.0",
+  "author": {
+    "name": "being-ish",
+    "email": "dev@being-i.sh"
+  },
+  "repository": "https://github.com/being-ish/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "feedback",
+    "suggestion-box"
+  ]
+}
