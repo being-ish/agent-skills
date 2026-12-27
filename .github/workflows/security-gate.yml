@@ -40,8 +40,9 @@ jobs:
 
   validate-actions:
     needs: changes
-    # changes が失敗しても検査を実行する。changed=false と明言されたときだけスキップする
-    if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
+    # changes が失敗しても、実行が cancel されても検査を実行する。changed=false と明言されたときだけスキップする
+    # skipped は必須チェックの成功に数えられるので、!cancelled() ではなく always() を使う
+    if: ${{ always() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
