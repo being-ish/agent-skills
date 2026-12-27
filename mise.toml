@@ -1,0 +1,6 @@
+[settings]
+minimum_release_age = "3d"
+
+[tools]
+arbitre = "latest"
+claude-code = "latest"

@@ -13,6 +13,14 @@ Claude Code で次を実行する。
 
 ## プラグインの追加手順
 
+### 必要なツールをインストールする
+
+```sh
+mise install
+```
+
+それぞれのツールが古そうなら `mise upgrade` で mise.lock ごと更新する。
+
 ### ディレクトリーを作成する
 
 [プラグイン開発ガイド](https://code.claude.com/docs/en/plugins)に従い、`plugins/<plugin-name>/` を次の構造で作成する。
@@ -63,3 +71,19 @@ plugins/<plugin-name>/
   "description": "プラグインの説明"
 }
 ```
+
+## 検証
+
+プラグイン変更後のチェックは次。
+
+```sh
+sh scripts/validate.sh
+for t in tests/*/run.sh; do sh "$t"; done
+```
+
+GitHub workflow のセキュリティチェックは次。
+
+```sh
+arbitre
+```
+
