@@ -1,32 +1,72 @@
-# on.pull_request.paths を変更したときは、security-gate-skip.yml の paths-ignore も同じパターンに同期すること
-# security-gate-skip.yml はこのワークフローのミラーで、対象外 PR に即成功を返して required check を pending にしないための仕組み
 name: Security Gate
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
-    paths:
-      - .github/workflows/**
   schedule:
     - cron: "0 18 * * 0"
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate-actions:
+  changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
-      security-events: write
-      actions: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.changes.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@6fc4b006235f201fdab3722e17240ab420d580e5 # v0.6.1
+          sparse-checkout: .github/scripts
+      - id: changes
+        run: sh .github/scripts/is-paths-changed.sh
+        env:
+          PATHS: |
+            .github/**
+            mise.lock
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  validate-actions:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lock
+        run: |
+          v=$(sed -n '/^\[\[tools.arbitre\]\]/,/^version/s/^version = "\(.*\)"/\1/p' mise.lock)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: jdx/arbitre@5af0583c9b2d2fa84da88c0fa459e941abdee12b # v3.2.0
+        with:
+          version: ${{ steps.lock.outputs.version }}
+          advanced-security: true
+          fail-on-findings: true
+          online: true
 
   # schedule 実行の失敗通知は workflow ファイルの最終更新者にしか届かないため、Issue を作成してリポジトリを watch している全員に知らせる
   notify-failure:
     needs: validate-actions
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:
