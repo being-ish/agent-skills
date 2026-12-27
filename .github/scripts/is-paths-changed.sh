@@ -2,6 +2,7 @@
 # PR の変更ファイルに PATHS (on.paths と同じ glob、1 行 1 パターン) に一致するパスがあるかを GITHUB_OUTPUT の changed に出す
 # pull_request 以外のイベントでは常に changed=true とする
 # 環境変数: PATHS、PR (PR 番号)、GH_TOKEN、GH_REPO
+# 失敗時は落ちるので、呼び出し側は changed != 'false' を「検査を実行する」として扱う
 set -eu
 
 if [ "${GITHUB_EVENT_NAME:-}" != pull_request ]; then
@@ -30,7 +31,15 @@ printf '%s\n' "$PATHS" | grep -v '^[[:space:]]*$' | sed \
   -e 's/$/$/' \
   > "$patterns"
 
-files=$(gh pr diff "$PR" --name-only)
+if [ ! -s "$patterns" ]; then
+  echo "::error::PATHS is empty"
+  exit 1
+fi
+
+if ! files=$(gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[].filename'); then
+  echo "::error::Could not list the changed files of PR #$PR"
+  exit 1
+fi
 
 if printf '%s\n' "$files" | grep -qE -f "$patterns"; then
   echo "changed=true" >> "$GITHUB_OUTPUT"
