@@ -36,7 +36,7 @@ if [ ! -s "$patterns" ]; then
   exit 1
 fi
 
-if ! files=$(gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[].filename'); then
+if ! files=$(gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)'); then
   echo "::error::Could not list the changed files of PR #$PR"
   exit 1
 fi
